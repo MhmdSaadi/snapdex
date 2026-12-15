@@ -24,6 +24,46 @@ export async function scanNowAction(): Promise<ActionState> {
   }
 }
 
+export async function deleteTopicAction(
+  topicId: number,
+  deleteImages: boolean
+): Promise<ActionState> {
+  if (!Number.isInteger(topicId) || topicId < 1) {
+    return { ok: false, message: "Invalid topic." }
+  }
+
+  try {
+    const result = await backendRequest<{
+      deleted: boolean
+      deleted_images: number
+      ignored_images: number
+    }>(`/api/topics/${topicId}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ delete_images: deleteImages }),
+    })
+    revalidatePath("/")
+    const detail =
+      result.deleted_images > 0
+        ? `Deleted the card and ${result.deleted_images} image${result.deleted_images === 1 ? "" : "s"}.`
+        : result.ignored_images > 0
+          ? `Deleted the card. ${result.ignored_images} image${result.ignored_images === 1 ? "" : "s"} kept on disk and ignored by future scans.`
+          : "Deleted the card."
+    return { ok: true, message: detail }
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 409) {
+      return {
+        ok: false,
+        message: "A scan is running. Try again after the scan finishes.",
+      }
+    }
+    return {
+      ok: false,
+      message: "Couldn't delete this topic. Please try again.",
+    }
+  }
+}
+
 export async function generateSummaryAction(
   topicId: number,
   level: Exclude<SummaryLevel, "short">
