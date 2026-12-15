@@ -1,4 +1,4 @@
-# Shot Agent web interface
+# Snapdex web interface
 
 Next.js 16 + shadcn/ui (UI SDK base, `sera` style, `mist` theme) frontend for the Screenshot Agent. It reads data from the FastAPI service through server-side requests and proxies screenshot images through `/image/[key]`.
 

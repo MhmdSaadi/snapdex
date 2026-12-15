@@ -1,5 +1,5 @@
 [project]
-name = "shot-agent"
+name = "snapdex"
 version = "0.2.0"
 description = "Self-hosted AI screenshot organizer with a web library"
 readme = "README.md"

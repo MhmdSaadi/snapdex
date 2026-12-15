@@ -50,7 +50,7 @@ export function ServiceUnavailable({
             </EmptyMedia>
             <EmptyTitle>The library is out of reach</EmptyTitle>
             <EmptyDescription className="text-sm leading-relaxed">
-              Shot Agent couldn&apos;t reach its scanning service. It may still
+              Snapdex couldn&apos;t reach its scanning service. It may still
               be starting up — try again in a moment.
             </EmptyDescription>
           </EmptyHeader>

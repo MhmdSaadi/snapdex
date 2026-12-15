@@ -15,7 +15,7 @@ export function Brand({
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="font-heading text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
-          Shot Agent
+          Snapdex
         </span>
         <span className="text-[10px] font-medium tracking-[0.22em] text-muted-foreground uppercase">
           Visual archive

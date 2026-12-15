@@ -302,7 +302,7 @@ export function LibraryShell({ data }: { data: Overview }) {
                 <EmptyDescription className="text-sm leading-relaxed">
                   {data.scanning
                     ? "The first scan is running. Topics will appear here as soon as your screenshots are organized."
-                    : "Add screenshots to your folder, then press Scan now. Shot Agent sorts them into topics and pulls out the details that matter."}
+                    : "Add screenshots to your folder, then press Scan now. Snapdex sorts them into topics and pulls out the details that matter."}
                 </EmptyDescription>
               </EmptyHeader>
               {!data.scanning && (

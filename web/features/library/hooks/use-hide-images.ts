@@ -6,7 +6,7 @@ const hideImagesListeners = new Set<() => void>()
 
 function readHideImages() {
   try {
-    return window.localStorage.getItem("shot-agent:hide-images") !== "0"
+    return window.localStorage.getItem("snapdex:hide-images") !== "0"
   } catch {
     return true
   }
@@ -23,7 +23,7 @@ function subscribeHideImages(callback: () => void) {
 
 function setHideImagesStored(next: boolean) {
   try {
-    window.localStorage.setItem("shot-agent:hide-images", next ? "1" : "0")
+    window.localStorage.setItem("snapdex:hide-images", next ? "1" : "0")
   } catch {
     // ignore storage errors
   }

@@ -95,7 +95,7 @@ export function SettingsDialog({ hours }: { hours: number }) {
         <DialogHeader>
           <DialogTitle>Scan schedule</DialogTitle>
           <DialogDescription>
-            Choose how often Shot Agent checks your screenshot folder for new
+            Choose how often Snapdex checks your screenshot folder for new
             images.
           </DialogDescription>
         </DialogHeader>

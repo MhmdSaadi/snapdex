@@ -1,6 +1,6 @@
-# Shot Agent
+# Snapdex
 
-Shot Agent is a self-hosted screenshot organizer. It watches a folder of screenshots, uses a vision model to understand each image, files related screenshots into topic groups, and turns each group into reusable notes. A small web library lets you browse categories and topics, inspect the screenshots behind each note, and generate longer summaries on demand.
+Snapdex is a self-hosted screenshot organizer. It watches a folder of screenshots, uses a vision model to understand each image, files related screenshots into topic groups, and turns each group into reusable notes. A small web library lets you browse categories and topics, inspect the screenshots behind each note, and generate longer summaries on demand.
 
 By default everything runs locally with [Ollama](https://ollama.com/). You can also point it at DeepSeek for hosted inference.
 
@@ -36,7 +36,7 @@ Screenshots are identified by a content hash, so renamed or duplicated files are
 
 ### 1. Choose a screenshot folder
 
-The setup below is for macOS. On other systems, point `SCREENSHOT_DIR` at any folder you want Shot Agent to watch.
+The setup below is for macOS. On other systems, point `SCREENSHOT_DIR` at any folder you want Snapdex to watch.
 
 ```bash
 mkdir -p ~/Screenshots
@@ -179,7 +179,7 @@ Mutating requests (`POST`, `PUT`, etc.) are rejected with `403` unless the `Orig
 - **Images are sent only to your configured AI provider.** With Ollama, processing stays on your machine. With DeepSeek, images and prompts are sent to the DeepSeek API.
 - **Screenshots stay in your folder.** The backend reads `SCREENSHOT_DIR` and moves processed files into `Organized/` inside it.
 - **Local-only by default.** The web interface binds to `127.0.0.1`, Postgres is not published, and the API is not exposed on the host.
-- **No authentication.** Shot Agent is designed for single-user local use. Do not expose it to the public internet without adding authentication and network restrictions in front of it.
+- **No authentication.** Snapdex is designed for single-user local use. Do not expose it to the public internet without adding authentication and network restrictions in front of it.
 - **Validate before exposing.** `ALLOWED_ORIGINS` only restricts browser-originated mutating requests; it is not an authentication mechanism.
 
 ## Project structure

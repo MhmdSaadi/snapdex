@@ -957,7 +957,7 @@ wheels = [
 ]
 
 [[package]]
-name = "shot-agent"
+name = "snapdex"
 version = "0.2.0"
 source = { virtual = "." }
 dependencies = [

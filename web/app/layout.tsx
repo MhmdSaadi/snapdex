@@ -27,7 +27,7 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Shot Agent — Screenshot library",
+  title: "Snapdex — Screenshot library",
   description:
     "A living index of your screenshots, organized by topic and distilled into notes.",
 }
