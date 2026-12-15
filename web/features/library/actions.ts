@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { BackendError, backendRequest } from "@/services/backend"
 import type {
   ActionState,
+  AISettingsInput,
   SummaryActionResult,
   SummaryLevel,
 } from "@/features/library/types"
@@ -109,6 +110,38 @@ export async function generateSummaryAction(
       message =
         "A screenshot path is outside the screenshot root. Nothing was deleted."
     }
+    return { ok: false, message }
+  }
+}
+
+export async function saveAISettingsAction(
+  input: AISettingsInput
+): Promise<ActionState> {
+  if (input.provider !== "ollama" && input.provider !== "deepseek") {
+    return { ok: false, message: "Choose a valid AI provider." }
+  }
+  if (
+    !input.ollamaBaseUrl.trim() ||
+    !input.ollamaModel.trim() ||
+    !input.deepseekBaseUrl.trim() ||
+    !input.deepseekModel.trim()
+  ) {
+    return { ok: false, message: "Fill in all provider URLs and model names." }
+  }
+
+  try {
+    await backendRequest<AISettingsInput>("/api/settings/ai", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+    revalidatePath("/")
+    return { ok: true, message: "AI settings saved." }
+  } catch (error) {
+    const message =
+      error instanceof BackendError && error.status === 400
+        ? error.message
+        : "Couldn't save AI settings. Please try again."
     return { ok: false, message }
   }
 }

@@ -35,10 +35,16 @@ export async function backendRequest<T>(
   }
 
   if (!response.ok) {
-    throw new BackendError(
-      `The screenshot service responded with ${response.status}.`,
-      { status: response.status }
-    )
+    let message = `The screenshot service responded with ${response.status}.`
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === "string") {
+        message = body.detail
+      }
+    } catch {
+      // keep generic message
+    }
+    throw new BackendError(message, { status: response.status })
   }
 
   return (await response.json()) as T

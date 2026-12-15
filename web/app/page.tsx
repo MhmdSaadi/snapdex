@@ -1,17 +1,21 @@
-import { getOverview } from "@/features/library/api"
+import { getAISettings, getOverview } from "@/features/library/api"
 import { LibraryShell } from "@/features/library/components/library-shell"
 import { ServiceUnavailable } from "@/features/library/components/service-unavailable"
-import type { Overview } from "@/features/library/types"
+import type { AISettings, Overview } from "@/features/library/types"
 
 export const dynamic = "force-dynamic"
 
 type LoadResult =
-  | { ok: true; data: Overview }
+  | { ok: true; data: Overview; aiSettings: AISettings }
   | { ok: false; error: string }
 
 async function loadOverview(): Promise<LoadResult> {
   try {
-    return { ok: true, data: await getOverview() }
+    const [data, aiSettings] = await Promise.all([
+      getOverview(),
+      getAISettings(),
+    ])
+    return { ok: true, data, aiSettings }
   } catch (error) {
     return {
       ok: false,
@@ -30,5 +34,5 @@ export default async function HomePage() {
     return <ServiceUnavailable detail={result.error} />
   }
 
-  return <LibraryShell data={result.data} />
+  return <LibraryShell data={result.data} aiSettings={result.aiSettings} />
 }

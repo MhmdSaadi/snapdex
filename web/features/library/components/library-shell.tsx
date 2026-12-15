@@ -23,11 +23,7 @@ import { StatCard } from "@/features/library/components/stat-card"
 import { ThemeToggle } from "@/features/library/components/theme-toggle"
 import { TopicCard } from "@/features/library/components/topic-card"
 import { useHideImages } from "@/features/library/hooks/use-hide-images"
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -54,14 +50,16 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  formatHours,
-  formatLastRun,
-  pluralize,
-} from "@/lib/format"
-import type { Overview } from "@/features/library/types"
+import { formatHours, formatLastRun, pluralize } from "@/lib/format"
+import type { AISettings, Overview } from "@/features/library/types"
 
-export function LibraryShell({ data }: { data: Overview }) {
+export function LibraryShell({
+  data,
+  aiSettings,
+}: {
+  data: Overview
+  aiSettings: AISettings
+}) {
   const [category, setCategory] = useState("")
   const [query, setQuery] = useState("")
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -88,7 +86,11 @@ export function LibraryShell({ data }: { data: Overview }) {
       topic.summaryMedium ?? "",
       ...topic.benefits,
       ...topic.items,
-      ...topic.shots.flatMap((shot) => [shot.title, shot.purpose, shot.benefit]),
+      ...topic.shots.flatMap((shot) => [
+        shot.title,
+        shot.purpose,
+        shot.benefit,
+      ]),
     ]
       .join("\n")
       .toLowerCase()
@@ -234,7 +236,7 @@ export function LibraryShell({ data }: { data: Overview }) {
                   )}
                   {hideImages ? "Show images" : "Hide images"}
                 </Button>
-                <SettingsDialog hours={data.hours} />
+                <SettingsDialog hours={data.hours} aiSettings={aiSettings} />
                 <ScanButton scanning={data.scanning} />
               </div>
             </div>
@@ -341,8 +343,7 @@ export function LibraryShell({ data }: { data: Overview }) {
                       className="text-sm text-muted-foreground"
                     >
                       Showing {visibleTopics.length} of {data.topics.length}{" "}
-                      {pluralize(data.topics.length, "topic")} ·{" "}
-                      {visibleShots}{" "}
+                      {pluralize(data.topics.length, "topic")} · {visibleShots}{" "}
                       {pluralize(visibleShots, "screenshot")}
                     </p>
                     {activeCategory && (

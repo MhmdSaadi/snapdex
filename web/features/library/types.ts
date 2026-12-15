@@ -45,6 +45,27 @@ export type ActionState = {
 
 export type SummaryLevel = "short" | "medium" | "normal"
 
+export type AIProvider = "ollama" | "deepseek"
+
+export type AISettings = {
+  provider: AIProvider
+  ollamaBaseUrl: string
+  ollamaModel: string
+  deepseekBaseUrl: string
+  deepseekModel: string
+  hasDeepseekApiKey: boolean
+}
+
+export type AISettingsInput = {
+  provider: AIProvider
+  ollamaBaseUrl: string
+  ollamaModel: string
+  deepseekBaseUrl: string
+  deepseekModel: string
+  deepseekApiKey?: string
+  clearDeepseekApiKey?: boolean
+}
+
 export type SummaryActionResult =
   | {
       ok: true
