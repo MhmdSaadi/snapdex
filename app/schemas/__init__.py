@@ -1,3 +1,4 @@
+from .ai_settings import AISettingsIn, AISettingsOut
 from .health import HealthOut
 from .overview import (
     CategoryOut,
@@ -12,6 +13,8 @@ from .summaries import SummaryIn, SummaryOut
 from .topics import DeleteTopicIn, DeleteTopicOut
 
 __all__ = [
+    "AISettingsIn",
+    "AISettingsOut",
     "CategoryOut",
     "DeleteTopicIn",
     "DeleteTopicOut",

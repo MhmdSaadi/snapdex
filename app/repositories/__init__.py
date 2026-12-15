@@ -1,3 +1,4 @@
+from .ai_settings import get_ai_setting, save_ai_setting
 from .ignored import list_ignored_hashes
 from .settings import get_settings, set_last_run, update_hours
 from .shots import (
@@ -34,6 +35,7 @@ __all__ = [
     "delete_shot",
     "delete_topic",
     "delete_topic_records",
+    "get_ai_setting",
     "get_settings",
     "get_shot_path",
     "get_topic",
@@ -46,6 +48,7 @@ __all__ = [
     "list_topics_ordered_by_name",
     "mark_all_dirty",
     "mark_dirty",
+    "save_ai_setting",
     "set_last_run",
     "set_topic_data",
     "set_topic_summary",

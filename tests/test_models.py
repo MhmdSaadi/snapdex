@@ -4,7 +4,7 @@ from app import models  # noqa: F401
 
 
 def test_expected_tables_registered():
-    assert {"topics", "shots", "settings", "ignored_shots"} <= set(
+    assert {"topics", "shots", "settings", "ignored_shots", "ai_settings"} <= set(
         SQLModel.metadata.tables
     )
 

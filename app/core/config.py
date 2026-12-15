@@ -36,8 +36,12 @@ def deepseek_base_url():
     return os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 
 
+def deepseek_api_key_or_none():
+    return os.getenv("DEEPSEEK_API_KEY") or None
+
+
 def deepseek_api_key():
-    key = os.getenv("DEEPSEEK_API_KEY")
+    key = deepseek_api_key_or_none()
     if not key:
         raise RuntimeError("DEEPSEEK_API_KEY must be set when AI_PROVIDER=deepseek")
     return key

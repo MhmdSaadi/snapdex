@@ -1,3 +1,4 @@
+from .ai_settings import router as ai_settings_router
 from .health import router as health_router
 from .images import router as images_router
 from .overview import router as overview_router
@@ -9,6 +10,7 @@ routers = (
     overview_router,
     scan_router,
     settings_router,
+    ai_settings_router,
     topics_router,
     health_router,
     images_router,
