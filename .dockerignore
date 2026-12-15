@@ -1,0 +1,6 @@
+.git
+.env
+.agents
+web
+__pycache__
+*.pyc
