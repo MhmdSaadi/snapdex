@@ -8,6 +8,7 @@ from pathlib import Path
 from .. import agents
 from ..core import config
 from ..models import Topic
+from ..repositories import ignored as ignored_repo
 from ..repositories import settings as settings_repo
 from ..repositories import shots as shot_repo
 from ..repositories import topics as topic_repo
@@ -140,6 +141,7 @@ async def scan() -> None:
         return
     async with lock:
         state["errors"] = []
+        ignored = ignored_repo.list_ignored_hashes()
         known = {s.hash: s for s in shot_repo.list_known_shots()}
         seen, complete, added = set(), True, False
         for path in sorted(ROOT.rglob("*")):
@@ -151,6 +153,8 @@ async def scan() -> None:
                 continue
             try:
                 key = hashlib.sha256(path.read_bytes()).hexdigest()[:20]
+                if key in ignored:
+                    continue
                 if key in known:
                     if not Path(known[key].path).exists():
                         shot_repo.update_shot_path(key, str(path))

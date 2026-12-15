@@ -1,3 +1,4 @@
+from .ignored import list_ignored_hashes
 from .settings import get_settings, set_last_run, update_hours
 from .shots import (
     delete_shot,
@@ -14,6 +15,7 @@ from .topics import (
     create_topic,
     delete_orphan_topics,
     delete_topic,
+    delete_topic_records,
     get_topic,
     list_dirty_topics,
     list_topics,
@@ -29,10 +31,12 @@ __all__ = [
     "delete_orphan_topics",
     "delete_shot",
     "delete_topic",
+    "delete_topic_records",
     "get_settings",
     "get_shot_path",
     "get_topic",
     "list_dirty_topics",
+    "list_ignored_hashes",
     "list_known_shots",
     "list_shots",
     "list_shots_for_topic",

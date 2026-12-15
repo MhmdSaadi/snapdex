@@ -38,6 +38,7 @@ def test_scan_adds_new_images_and_updates_last_run(tmp_path, monkeypatch):
     image = tmp_path / "new.png"
     image.write_bytes(b"image-bytes")
     monkeypatch.setattr(shot_repo, "list_known_shots", lambda: [])
+    monkeypatch.setattr(scanner.ignored_repo, "list_ignored_hashes", lambda: set())
 
     added = []
 
@@ -74,6 +75,7 @@ def test_scan_removes_deleted_images_when_complete(tmp_path, monkeypatch):
         Shot(hash="gone", path=str(tmp_path / "gone.png"), topic_id=2),
     ]
     monkeypatch.setattr(shot_repo, "list_known_shots", lambda: known)
+    monkeypatch.setattr(scanner.ignored_repo, "list_ignored_hashes", lambda: set())
     monkeypatch.setattr(shot_repo, "update_shot_path", lambda key, path: None)
 
     deleted = []

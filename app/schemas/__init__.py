@@ -9,9 +9,12 @@ from .overview import (
 from .scan import ScanOut
 from .settings import SettingsIn, SettingsOut
 from .summaries import SummaryIn, SummaryOut
+from .topics import DeleteTopicIn, DeleteTopicOut
 
 __all__ = [
     "CategoryOut",
+    "DeleteTopicIn",
+    "DeleteTopicOut",
     "HealthOut",
     "OverviewOut",
     "ScanOut",

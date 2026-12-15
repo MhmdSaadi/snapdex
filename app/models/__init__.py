@@ -1,5 +1,6 @@
+from .ignored_shot import IgnoredShot
 from .setting import Setting
 from .shot import Shot
 from .topic import Topic
 
-__all__ = ["Setting", "Shot", "Topic"]
+__all__ = ["IgnoredShot", "Setting", "Shot", "Topic"]

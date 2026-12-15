@@ -1,7 +1,7 @@
 from sqlalchemy import delete, exists, select, update
 
 from ..core.db import session_scope
-from ..models import Shot, Topic
+from ..models import IgnoredShot, Shot, Topic
 
 _SUMMARY_FIELDS = {"medium": "summary_medium", "normal": "summary"}
 
@@ -86,6 +86,20 @@ def delete_topic(topic_id: int) -> None:
         if row is not None:
             session.delete(row)
             session.commit()
+
+
+def delete_topic_records(
+    topic_id: int, ignored_shots: list[tuple[str, str | None]] | None = None
+) -> None:
+    with session_scope() as session:
+        for shot_hash, path in ignored_shots or []:
+            if session.get(IgnoredShot, shot_hash) is None:
+                session.add(IgnoredShot(hash=shot_hash, path=path))
+        session.execute(delete(Shot).where(Shot.topic_id == topic_id))
+        row = session.get(Topic, topic_id)
+        if row is not None:
+            session.delete(row)
+        session.commit()
 
 
 def list_dirty_topics() -> list[Topic]:
