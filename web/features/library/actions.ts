@@ -66,7 +66,8 @@ export async function deleteTopicAction(
 
 export async function generateSummaryAction(
   topicId: number,
-  level: Exclude<SummaryLevel, "short">
+  level: Exclude<SummaryLevel, "short">,
+  deleteImages = false
 ): Promise<SummaryActionResult> {
   if (
     !Number.isInteger(topicId) ||
@@ -81,17 +82,33 @@ export async function generateSummaryAction(
       level: string
       summary: string
       cached: boolean
-    }>(`/api/topics/${topicId}/summary`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ level }),
-    })
-    return { ok: true, summary: result.summary, cached: result.cached }
+      deleted_images: number
+      images_deleted: boolean
+    }>(
+      `/api/topics/${topicId}/summary`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ level, delete_images: deleteImages }),
+      },
+      { timeoutMs: 300000 }
+    )
+    return {
+      ok: true,
+      summary: result.summary,
+      cached: result.cached,
+      deletedImages: result.deleted_images,
+      imagesDeleted: result.images_deleted,
+    }
   } catch (error) {
-    const message =
-      error instanceof BackendError && error.status === 409
-        ? "This topic is being updated. Try again after the scan finishes."
-        : "Couldn't prepare the summary. Please try again."
+    let message = "Couldn't prepare the summary. Please try again."
+    if (error instanceof BackendError && error.status === 409) {
+      message =
+        "This topic is being updated. Try again after the scan finishes."
+    } else if (error instanceof BackendError && error.status === 400) {
+      message =
+        "A screenshot path is outside the screenshot root. Nothing was deleted."
+    }
     return { ok: false, message }
   }
 }

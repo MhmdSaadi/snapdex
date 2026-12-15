@@ -14,7 +14,8 @@ export class BackendError extends Error {
 
 export async function backendRequest<T>(
   path: string,
-  init?: RequestInit
+  init?: RequestInit,
+  options?: { timeoutMs?: number }
 ): Promise<T> {
   let response: Response
   try {
@@ -25,7 +26,7 @@ export async function backendRequest<T>(
         Accept: "application/json",
         ...init?.headers,
       },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(options?.timeoutMs ?? 15000),
     })
   } catch (error) {
     throw new BackendError("The screenshot service is unreachable.", {

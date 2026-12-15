@@ -63,12 +63,16 @@ export function TopicCard({
   const [summaryState, setSummaryState] = useState<
     Partial<Record<SummaryLevel, SummaryRequestState>>
   >({})
+  const [deleteAfter, setDeleteAfter] = useState(false)
+  const [confirmLevel, setConfirmLevel] = useState<DetailLevel | null>(null)
+  const [localImagesDeleted, setLocalImagesDeleted] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteImages, setDeleteImages] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const router = useRouter()
   const hidden = cardHidden ?? hideImages
+  const imagesDeleted = topic.imagesDeleted || localImagesDeleted
   const shotCount = topic.shots.length
 
   function handleDeleteOpenChange(nextOpen: boolean) {
@@ -106,7 +110,10 @@ export function TopicCard({
     return topic.summary
   }
 
-  async function requestSummary(target: DetailLevel) {
+  async function requestSummary(
+    target: DetailLevel,
+    shouldDeleteImages: boolean
+  ) {
     if (summaries[target] || storedSummary(target)) {
       return
     }
@@ -117,13 +124,28 @@ export function TopicCard({
       ...current,
       [target]: { loading: true },
     }))
-    const result = await generateSummaryAction(topic.id, target)
+    const result = await generateSummaryAction(
+      topic.id,
+      target,
+      shouldDeleteImages
+    )
     if (result.ok) {
       setSummaries((current) => ({ ...current, [target]: result.summary }))
       setSummaryState((current) => ({
         ...current,
         [target]: { loading: false },
       }))
+      if (result.imagesDeleted) {
+        setLocalImagesDeleted(true)
+        setDeleteAfter(false)
+        toast.success("Summary ready", {
+          description:
+            result.deletedImages > 0
+              ? `${result.deletedImages} original ${pluralize(result.deletedImages, "image")} removed after saving the summary.`
+              : "Original images removed after saving the summary.",
+        })
+        router.refresh()
+      }
     } else {
       setSummaryState((current) => ({
         ...current,
@@ -132,20 +154,26 @@ export function TopicCard({
     }
   }
 
+  function handleGenerateClick(target: DetailLevel) {
+    if (deleteAfter && shotCount > 0 && !imagesDeleted) {
+      setConfirmLevel(target)
+      return
+    }
+    void requestSummary(target, false)
+  }
+
   function changeLevel(next: SummaryLevel) {
     setLevel(next)
-    if (next !== "short") {
-      void requestSummary(next)
-    }
   }
 
   const summary = summaries[level] ?? storedSummary(level)
   const currentState = summaryState[level]
   const preview = topic.summaryShort || topic.summaryMedium || topic.summary
+  const canDeleteImages = !imagesDeleted && shotCount > 0
 
   return (
     <Card className="h-full min-w-0 gap-0 py-0 transition-shadow duration-300 hover:shadow-md">
-      {open && !hidden && (
+      {open && !hidden && !imagesDeleted && shotCount > 0 && (
         <>
           <TopicGallery
             topic={topic.topic}
@@ -206,6 +234,12 @@ export function TopicCard({
           </p>
         ) : (
           <>
+            {imagesDeleted && (
+              <p className="border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                Images were removed after summary generation. The written notes
+                remain in your library.
+              </p>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <ToggleGroup
                 aria-label="Summary length"
@@ -262,9 +296,7 @@ export function TopicCard({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    void requestSummary(level)
-                  }}
+                  onClick={() => handleGenerateClick(level)}
                 >
                   Try again
                 </Button>
@@ -273,6 +305,52 @@ export function TopicCard({
               <p className="text-sm leading-relaxed text-foreground/85">
                 {summary}
               </p>
+            ) : level !== "short" ? (
+              <div className="flex flex-col gap-3 border border-border bg-muted/30 p-3">
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {canDeleteImages
+                    ? `No ${level} summary yet. Snapdex will review all ${shotCount} ${pluralize(shotCount, "screenshot")} before writing it.`
+                    : `No ${level} summary yet. Generate it from the saved topic notes.`}
+                </p>
+                {canDeleteImages && (
+                  <>
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={deleteAfter}
+                        onChange={(event) =>
+                          setDeleteAfter(event.target.checked)
+                        }
+                        className="mt-0.5 size-4 accent-destructive"
+                      />
+                      <span className="flex flex-col gap-1">
+                        <span className="text-sm font-medium text-foreground">
+                          Delete original images after generating
+                        </span>
+                        <span className="text-xs leading-relaxed text-muted-foreground">
+                          Files are removed only after every image is reviewed
+                          and the summary is saved. The card stays.
+                        </span>
+                      </span>
+                    </label>
+                    {deleteAfter && (
+                      <p className="border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive">
+                        This cannot be undone. {shotCount}{" "}
+                        {pluralize(shotCount, "image")} will be permanently
+                        deleted after the summary is ready.
+                      </p>
+                    )}
+                  </>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  className="self-start"
+                  onClick={() => handleGenerateClick(level)}
+                >
+                  Generate {level} summary
+                </Button>
+              </div>
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground italic">
                 Notes are still being prepared for this topic.
@@ -336,26 +414,28 @@ export function TopicCard({
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
-            <label className="flex cursor-pointer items-start gap-3 border border-border bg-muted/30 p-3">
-              <input
-                type="checkbox"
-                checked={deleteImages}
-                onChange={(event) => setDeleteImages(event.target.checked)}
-                disabled={deleting}
-                className="mt-0.5 size-4 accent-destructive"
-              />
-              <span className="flex flex-col gap-1">
-                <span className="text-sm font-medium text-foreground">
-                  Also delete the screenshot files
+            {canDeleteImages && (
+              <label className="flex cursor-pointer items-start gap-3 border border-border bg-muted/30 p-3">
+                <input
+                  type="checkbox"
+                  checked={deleteImages}
+                  onChange={(event) => setDeleteImages(event.target.checked)}
+                  disabled={deleting}
+                  className="mt-0.5 size-4 accent-destructive"
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="text-sm font-medium text-foreground">
+                    Also delete the screenshot files
+                  </span>
+                  <span className="text-xs leading-relaxed text-muted-foreground">
+                    {deleteImages
+                      ? "The original image files will be permanently removed from disk."
+                      : "If unchecked, the image files stay on disk and future scans will ignore them."}
+                  </span>
                 </span>
-                <span className="text-xs leading-relaxed text-muted-foreground">
-                  {deleteImages
-                    ? "The original image files will be permanently removed from disk."
-                    : "If unchecked, the image files stay on disk and future scans will ignore them."}
-                </span>
-              </span>
-            </label>
-            {deleteImages && (
+              </label>
+            )}
+            {deleteImages && canDeleteImages && (
               <p className="border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive">
                 This cannot be undone. {shotCount}{" "}
                 {pluralize(shotCount, "image")} will be permanently deleted.
@@ -389,9 +469,55 @@ export function TopicCard({
               )}
               {deleting
                 ? "Deleting"
-                : deleteImages
+                : deleteImages && canDeleteImages
                   ? "Delete card and images"
                   : "Delete card"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={confirmLevel !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setConfirmLevel(null)
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Delete images after the {confirmLevel ?? "summary"} summary?
+            </DialogTitle>
+            <DialogDescription>
+              Snapdex will review all {shotCount}{" "}
+              {pluralize(shotCount, "screenshot")} first and save the summary.
+              Only then will the original image files be permanently deleted.
+              The card and its notes stay in your library.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmLevel(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                const target = confirmLevel
+                setConfirmLevel(null)
+                if (target) {
+                  void requestSummary(target, true)
+                }
+              }}
+            >
+              <RiDeleteBinLine data-icon="inline-start" />
+              Generate and delete images
             </Button>
           </DialogFooter>
         </DialogContent>

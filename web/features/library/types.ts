@@ -15,6 +15,7 @@ export type Topic = {
   benefits: string[]
   items: string[]
   shots: Shot[]
+  imagesDeleted: boolean
 }
 
 export type Category = {
@@ -45,5 +46,11 @@ export type ActionState = {
 export type SummaryLevel = "short" | "medium" | "normal"
 
 export type SummaryActionResult =
-  | { ok: true; summary: string; cached: boolean }
+  | {
+      ok: true
+      summary: string
+      cached: boolean
+      deletedImages: number
+      imagesDeleted: boolean
+    }
   | { ok: false; message: string }
