@@ -1,4 +1,5 @@
-from sqlalchemy import delete, exists, func, select, update
+from sqlalchemy import delete, exists, func, update
+from sqlmodel import select
 
 from ..core.db import session_scope
 from ..models import IgnoredShot, Shot, Topic

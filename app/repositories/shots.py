@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlmodel import select
 
 from ..core.db import session_scope
 from ..models import Shot
