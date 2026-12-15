@@ -21,6 +21,15 @@ class SummaryResult(BaseModel):
     summary: str
 
 
+class ImageNote(BaseModel):
+    index: int
+    notes: list[str]
+
+
+class BatchReview(BaseModel):
+    images: list[ImageNote]
+
+
 class TopicMatch(BaseModel):
     match: str
 
