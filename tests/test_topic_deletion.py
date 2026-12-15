@@ -148,3 +148,60 @@ def test_delete_topic_route(monkeypatch):
         "deleted_images": 2,
         "ignored_images": 0,
     }
+
+
+def test_archive_topic_images_deletes_files_and_marks_topic(tmp_path, monkeypatch):
+    monkeypatch.setattr(scanner, "ROOT", tmp_path)
+    image = tmp_path / "Organized" / "Study" / "AWS" / "one.png"
+    image.parent.mkdir(parents=True)
+    image.write_bytes(b"image")
+    shots = [Shot(hash="hash-1", path=str(image), topic_id=1)]
+    archived = []
+    monkeypatch.setattr(
+        topic_repo,
+        "archive_topic_images",
+        lambda topic_id, ignored: archived.append((topic_id, ignored)) or True,
+    )
+
+    deleted = topic_service.archive_topic_images(1, shots)
+
+    assert deleted == 1
+    assert not image.exists()
+    assert archived == [(1, [("hash-1", str(image))])]
+
+
+def test_delete_orphan_topics_keeps_archived_topics():
+    from sqlalchemy.dialects import postgresql
+
+    class FakeSession:
+        statement = None
+
+        def execute(self, statement):
+            self.statement = statement
+
+        def commit(self):
+            pass
+
+    class FakeScope:
+        def __enter__(self):
+            self.session = FakeSession()
+            return self.session
+
+        def __exit__(self, *args):
+            return False
+
+    scope = FakeScope()
+    original = topic_repo.session_scope
+    topic_repo.session_scope = lambda: scope
+    try:
+        topic_repo.delete_orphan_topics()
+    finally:
+        topic_repo.session_scope = original
+
+    sql = str(
+        scope.session.statement.compile(
+            dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}
+        )
+    )
+    assert "images_deleted" in sql
+    assert "NOT" in sql

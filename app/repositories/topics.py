@@ -1,4 +1,4 @@
-from sqlalchemy import delete, exists, select, update
+from sqlalchemy import delete, exists, func, select, update
 
 from ..core.db import session_scope
 from ..models import IgnoredShot, Shot, Topic
@@ -102,6 +102,24 @@ def delete_topic_records(
         session.commit()
 
 
+def archive_topic_images(
+    topic_id: int, ignored_shots: list[tuple[str, str | None]]
+) -> bool:
+    with session_scope() as session:
+        row = session.get(Topic, topic_id)
+        if row is None:
+            return False
+        for shot_hash, path in ignored_shots:
+            if session.get(IgnoredShot, shot_hash) is None:
+                session.add(IgnoredShot(hash=shot_hash, path=path))
+        data = dict(row.data or {})
+        data["images_deleted"] = True
+        session.execute(update(Topic).where(Topic.id == topic_id).values(data=data))
+        session.execute(delete(Shot).where(Shot.topic_id == topic_id))
+        session.commit()
+        return True
+
+
 def list_dirty_topics() -> list[Topic]:
     with session_scope() as session:
         return list(
@@ -113,6 +131,7 @@ def list_dirty_topics() -> list[Topic]:
 
 def delete_orphan_topics() -> None:
     shot_exists = exists(select(Shot.hash).where(Shot.topic_id == Topic.id))
+    archived = func.coalesce(Topic.data["images_deleted"].astext, "false") == "true"
     with session_scope() as session:
-        session.execute(delete(Topic).where(~shot_exists))
+        session.execute(delete(Topic).where(~shot_exists, ~archived))
         session.commit()

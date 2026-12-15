@@ -32,12 +32,16 @@ def delete_topic(topic_id: int, payload: DeleteTopicIn):
 @router.post("/api/topics/{topic_id}/summary", response_model=SummaryOut)
 async def generate_summary(topic_id: int, payload: SummaryIn) -> dict:
     try:
-        return await summaries.get_or_generate(topic_id, payload.level)
+        return await summaries.get_or_generate(
+            topic_id, payload.level, payload.delete_images
+        )
     except TopicNotFoundError:
         raise HTTPException(404, "Topic not found")
     except SummaryBusyError:
         raise HTTPException(
             409, "The topic is being updated. Try again after the scan finishes."
         )
+    except topic_service.InvalidImagePathError:
+        raise HTTPException(400, "A screenshot path is outside the screenshot root.")
     except SummaryGenerationError:
         raise HTTPException(502, "Couldn't generate the summary. Please try again.")

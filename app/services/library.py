@@ -37,6 +37,7 @@ def overview() -> dict:
                 "benefits": data.get("benefits") or [],
                 "items": data.get("items") or [],
                 "shots": shots_by_topic[t.id],
+                "imagesDeleted": bool(data.get("images_deleted")),
             }
         )
     s = settings_repo.get_settings()

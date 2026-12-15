@@ -46,6 +46,8 @@ def test_returns_cached_summary_without_generation(monkeypatch):
         "level": "medium",
         "summary": "Saved medium summary",
         "cached": True,
+        "deleted_images": 0,
+        "images_deleted": False,
     }
 
 
@@ -79,6 +81,8 @@ def test_generates_and_saves_missing_summary(monkeypatch):
         "level": "normal",
         "summary": "Generated normal summary",
         "cached": False,
+        "deleted_images": 0,
+        "images_deleted": False,
     }
     assert saved == [(102, "normal", "Generated normal summary")]
 
@@ -108,3 +112,82 @@ def test_generation_failure_is_wrapped(monkeypatch):
 def test_rejects_unknown_level():
     with pytest.raises(ValueError):
         run(summaries.get_or_generate(105, "short"))
+
+
+def test_delete_images_archives_topic_after_summary(monkeypatch):
+    row = topic_row(
+        topic_id=106,
+        data={"summary_short": "Short", "summary_medium": "Existing"},
+    )
+    shots = ["shot-1"]
+    monkeypatch.setattr(topic_repo, "get_topic", lambda topic_id: row)
+    monkeypatch.setattr(shot_repo, "list_shots_for_topic", lambda topic_id: shots)
+    monkeypatch.setattr(
+        summaries.topic_service, "resolve_image_paths", lambda loaded: []
+    )
+
+    async def fake_expand(topic, loaded, level):
+        return "New summary"
+
+    archived = []
+
+    def fake_archive(topic_id, loaded):
+        archived.append((topic_id, loaded))
+        return 3
+
+    monkeypatch.setattr(agents, "expand_summary", fake_expand)
+    monkeypatch.setattr(topic_repo, "set_topic_summary", lambda *args: True)
+    monkeypatch.setattr(summaries.topic_service, "archive_topic_images", fake_archive)
+
+    result = run(summaries.get_or_generate(106, "normal", delete_images=True))
+
+    assert result["summary"] == "New summary"
+    assert result["deleted_images"] == 3
+    assert result["images_deleted"] is True
+    assert archived == [(106, shots)]
+
+
+def test_delete_images_does_not_archive_on_generation_failure(monkeypatch):
+    row = topic_row(topic_id=107, data={"summary_short": "Short"})
+    shots = ["shot-1"]
+    monkeypatch.setattr(topic_repo, "get_topic", lambda topic_id: row)
+    monkeypatch.setattr(shot_repo, "list_shots_for_topic", lambda topic_id: shots)
+    monkeypatch.setattr(
+        summaries.topic_service, "resolve_image_paths", lambda loaded: []
+    )
+
+    async def fail(topic, loaded, level):
+        raise RuntimeError("provider down")
+
+    archived = []
+    monkeypatch.setattr(agents, "expand_summary", fail)
+    monkeypatch.setattr(
+        summaries.topic_service,
+        "archive_topic_images",
+        lambda *args: archived.append(args),
+    )
+
+    with pytest.raises(summaries.SummaryGenerationError):
+        run(summaries.get_or_generate(107, "medium", delete_images=True))
+
+    assert archived == []
+
+
+def test_cached_summary_does_not_delete_images(monkeypatch):
+    row = topic_row(
+        topic_id=108,
+        data={"summary_short": "Short", "summary_medium": "Saved"},
+    )
+    monkeypatch.setattr(topic_repo, "get_topic", lambda topic_id: row)
+    archived = []
+    monkeypatch.setattr(
+        summaries.topic_service,
+        "archive_topic_images",
+        lambda *args: archived.append(args),
+    )
+
+    result = run(summaries.get_or_generate(108, "medium", delete_images=True))
+
+    assert result["cached"] is True
+    assert result["deleted_images"] == 0
+    assert archived == []

@@ -12,6 +12,7 @@ from .shots import (
     upsert_shot,
 )
 from .topics import (
+    archive_topic_images,
     create_topic,
     delete_orphan_topics,
     delete_topic,
@@ -27,6 +28,7 @@ from .topics import (
 )
 
 __all__ = [
+    "archive_topic_images",
     "create_topic",
     "delete_orphan_topics",
     "delete_shot",

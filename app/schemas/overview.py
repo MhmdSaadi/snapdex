@@ -18,6 +18,7 @@ class TopicOut(BaseModel):
     benefits: list[str]
     items: list[str]
     shots: list[TopicShotOut]
+    imagesDeleted: bool
 
 
 class CategoryOut(BaseModel):
