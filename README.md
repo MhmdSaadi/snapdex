@@ -1,11 +1,19 @@
-# Snapdex
+<p align="center">
+  <img src="docs/logo.png" alt="Snapdex logo" width="112" height="112" />
+</p>
 
-[![CI](https://github.com/MhmdSaadi/snapdex/actions/workflows/ci.yml/badge.svg)](https://github.com/MhmdSaadi/snapdex/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<h1 align="center">Snapdex</h1>
+
+<p align="center">
+  <a href="https://github.com/MhmdSaadi/snapdex/actions/workflows/ci.yml"><img src="https://github.com/MhmdSaadi/snapdex/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+</p>
 
 Snapdex is a self-hosted screenshot organizer. It watches a folder of screenshots, uses a vision model to understand each image, files related screenshots into topic groups, and turns each group into reusable notes. A small web library lets you browse categories and topics, inspect the screenshots behind each note, and generate longer summaries on demand.
 
 By default everything runs locally with [Ollama](https://ollama.com/). You can also point it at DeepSeek for hosted inference.
+
+![Snapdex library](docs/screenshot.png)
 
 ## How it works
 
