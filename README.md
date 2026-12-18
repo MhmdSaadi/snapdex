@@ -1,5 +1,8 @@
 # Snapdex
 
+[![CI](https://github.com/MhmdSaadi/snapdex/actions/workflows/ci.yml/badge.svg)](https://github.com/MhmdSaadi/snapdex/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Snapdex is a self-hosted screenshot organizer. It watches a folder of screenshots, uses a vision model to understand each image, files related screenshots into topic groups, and turns each group into reusable notes. A small web library lets you browse categories and topics, inspect the screenshots behind each note, and generate longer summaries on demand.
 
 By default everything runs locally with [Ollama](https://ollama.com/). You can also point it at DeepSeek for hosted inference.
@@ -240,4 +243,8 @@ npm run build
 - UI built with [Next.js](https://nextjs.org/) and [shadcn/ui](https://ui.shadcn.com/) on top of [UI SDK](https://ui-sdk.dev/docs)
 - Backend built with [FastAPI](https://fastapi.tiangolo.com/), [SQLModel](https://sqlmodel.tiangolo.com/), and [pydantic-ai](https://ai.pydantic.dev/)
 - Icons from [Remix Icon](https://remixicon.com/)
-- Vendored skills in `.agents/skills` come from [shadcn-ui/ui](https://github.com/shadcn-ui/ui) and [vercel-labs/ui](https://github.com/vercel-labs/ui), recorded in `skills-lock.json`
+- Vendored skills in `.agents/skills` come from [shadcn-ui/ui](https://github.com/shadcn-ui/ui) and [vercel-labs/ui](https://github.com/vercel-labs/ui), recorded in `skills-lock.json`, and retain their upstream terms
+
+## License
+
+Snapdex is released under the [MIT License](LICENSE).
